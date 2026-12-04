@@ -1,27 +1,19 @@
-import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { RouterOutlet } from '@angular/router';
+import { ThemeService } from './core/theme.service';
+import { ToastContainer } from './shared/toast-container';
 
 @Component({
   selector: 'app-root',
-  standalone: true,
-  imports: [CommonModule, FormsModule],
-  templateUrl: './app.html',
-  styleUrls: ['./app.css']
+  imports: [RouterOutlet, ToastContainer],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+    <div id="conteudo"><router-outlet /></div>
+    <app-toasts />
+  `,
 })
-export class AppComponent { // ✅ Nome padronizado e exportado
-  novaTarefa: string = '';
-  listaTarefas: string[] = [];
-
-  adicionarTarefa(): void {
-    const tarefa = this.novaTarefa.trim();
-    if (tarefa) {
-      this.listaTarefas.push(tarefa);
-      this.novaTarefa = '';
-    }
-  }
-
-  removerTarefa(indice: number): void {
-    this.listaTarefas.splice(indice, 1);
-  }
+export class App {
+  // Instancia o tema logo na inicialização (aplica Dia/Noite antes da primeira tela).
+  protected readonly theme = inject(ThemeService);
 }

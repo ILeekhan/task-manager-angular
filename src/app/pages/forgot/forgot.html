@@ -1,0 +1,35 @@
+@if (!canReset()) {
+  <app-auth-shell heading="Esqueceu a senha? 🔑" subtitle="Informe seu e-mail para receber um código de recuperação.">
+    <form class="form" [formGroup]="emailForm" (ngSubmit)="send()" novalidate>
+      <label class="field">
+        <span class="field__label">E-mail</span>
+        <input type="email" formControlName="email" autocomplete="email" placeholder="voce@email.com"
+               [attr.aria-invalid]="!!err(email)" />
+        <small class="field__error">{{ err(email) }}</small>
+      </label>
+      <button type="submit" class="btn btn--primary btn--block" [disabled]="loading()">Enviar código</button>
+    </form>
+    <p class="foot"><a routerLink="/login" class="link">Voltar para o login</a></p>
+  </app-auth-shell>
+} @else {
+  <app-auth-shell heading="Nova senha 🔒" subtitle="Crie uma senha forte que você não use em outros sites.">
+    <form class="form" [formGroup]="pwForm" (ngSubmit)="save()" novalidate>
+      <label class="field">
+        <span class="field__label">Nova senha</span>
+        <input type="password" formControlName="password" autocomplete="new-password"
+               [attr.aria-invalid]="!!err(pwForm.controls.password)" />
+        <small class="field__error">{{ err(pwForm.controls.password) }}</small>
+      </label>
+      <label class="field">
+        <span class="field__label">Confirmar nova senha</span>
+        <input type="password" formControlName="confirm" autocomplete="new-password" />
+        <small class="field__error">{{ err(pwForm.controls.confirm) }}</small>
+      </label>
+      <app-password-meter [value]="password()" />
+      @if (error()) {
+        <p class="alert alert--error" role="alert">{{ error() }}</p>
+      }
+      <button type="submit" class="btn btn--primary btn--block" [disabled]="loading()">Salvar nova senha</button>
+    </form>
+  </app-auth-shell>
+}

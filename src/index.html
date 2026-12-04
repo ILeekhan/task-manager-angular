@@ -1,13 +1,29 @@
 <!doctype html>
-<html lang="en">
+<html lang="pt-BR">
 <head>
   <meta charset="utf-8">
-  <title>TaskManagerAngular</title>
+  <title>Task Manager</title>
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Gerenciador de tarefas em Angular com login seguro, verificação em 2 etapas e modo Dia/Noite.">
+  <meta name="theme-color" content="#ffd6e8">
   <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <script>
+    // Aplica o tema antes do Angular carregar (evita "piscar" claro/escuro).
+    (function () {
+      try {
+        var t = JSON.parse(localStorage.getItem('tm.theme') || 'null');
+        if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    })();
+  </script>
 </head>
 <body>
   <app-root></app-root>
+  <noscript>Ative o JavaScript para usar o Task Manager.</noscript>
 </body>
 </html>

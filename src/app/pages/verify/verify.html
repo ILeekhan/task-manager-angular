@@ -1,0 +1,45 @@
+<app-auth-shell [heading]="heading()">
+  @if (ch(); as c) {
+    <p class="subtitle">
+      Enviamos um código de 6 dígitos por {{ c.channel === 'email' ? 'e-mail' : 'SMS' }} para
+      <strong>{{ c.destination }}</strong>.
+    </p>
+
+    @if (auth.demoMessage(); as m) {
+      <aside class="demo-inbox" aria-label="Caixa de entrada simulada">
+        <span class="demo-inbox__tag">Modo demonstração</span>
+        <p>{{ m.channel === 'email' ? '📧' : '📱' }} Seu código Task Manager é
+          <button type="button" class="demo-inbox__code" (click)="onCode(m.code)" title="Usar este código">{{ m.code }}</button>
+        </p>
+        <small>Sem servidor de e-mail/SMS: o código aparece aqui. Clique para preencher.</small>
+      </aside>
+    }
+
+    <form class="form" (ngSubmit)="submit()" novalidate>
+      <label class="field">
+        <span class="field__label">Código de verificação</span>
+        <input class="otp" name="code" [ngModel]="code()" (ngModelChange)="onCode($event)"
+               inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••"
+               aria-describedby="otp-help" [attr.aria-invalid]="!!error()" autofocus />
+        <small id="otp-help" class="hint">
+          @if (expiresIn() > 0) { Expira em {{ mmss(expiresIn()) }} } @else { Código expirado — peça um novo. }
+        </small>
+      </label>
+
+      @if (error()) {
+        <p class="alert alert--error" role="alert">{{ error() }}</p>
+      }
+
+      <button type="submit" class="btn btn--primary btn--block" [disabled]="loading() || code().length !== 6">
+        {{ loading() ? 'Verificando…' : 'Confirmar' }}
+      </button>
+    </form>
+
+    <div class="row row--between mt">
+      <button type="button" class="btn btn--text" (click)="cancel()">← Voltar</button>
+      <button type="button" class="btn btn--text" (click)="resend()" [disabled]="resendIn() > 0">
+        {{ resendIn() > 0 ? 'Reenviar em ' + resendIn() + 's' : 'Reenviar código' }}
+      </button>
+    </div>
+  }
+</app-auth-shell>

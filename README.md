@@ -5,7 +5,7 @@
 *Meu primeiro projeto completo em Angular, com design moderno, efeito vidro e tema arco-íris suave* 🌈
 
 ![Status](https://img.shields.io/badge/Status-Concluído-brightgreen?style=for-the-badge)
-![Framework](https://img.shields.io/badge/Framework-Angular%2014+-DD0031?style=for-the-badge)
+![Framework](https://img.shields.io/badge/Framework-Angular%2022-DD0031?style=for-the-badge)
 ![Design](https://img.shields.io/badge/Design-Glassmorphism-9cf?style=for-the-badge)
 
 ---
@@ -29,12 +29,35 @@
 
 | Status | Funcionalidade |
 | :---: | :--- |
-| ✅ | Adicionar novas tarefas |
-| ✅ | Remover tarefas individuais |
-| ✅ | Visual responsivo para celular e computador |
-| ✅ | Design com efeito **Glassmorphism** (vidro fosco) |
-| ✅ | Texto com degradê arco-íris animado |
-| ✅ | Código organizado e pronto para evoluir |
+| ✅ | **Modo Dia/Noite** — segue o tema do sistema e lembra sua escolha (sem "piscar" ao abrir) |
+| ✅ | **Login com e-mail e senha**, opção "manter conectado" e bloqueio após 5 senhas erradas |
+| ✅ | **Cadastro só para maiores de 18 anos**: nome, CPF (validado), data de nascimento, celular, e-mail, senha forte e foto |
+| ✅ | **Verificação em 2 etapas** (código de 6 dígitos por e-mail ou SMS, expira em 5 min, 5 tentativas) |
+| ✅ | **Entrar com Gmail (Google) ou Hotmail/Outlook (Microsoft)** — no primeiro acesso completa o cadastro (CPF, +18, celular, foto) |
+| ✅ | **Recuperar senha** com código |
+| ✅ | **Perfil**: trocar foto/nome/celular, ligar/desligar 2 etapas, alterar senha, excluir conta |
+| ✅ | **Tarefas por usuário, salvas no navegador**: prioridade, prazo, atrasadas, editar (duplo clique), concluir, buscar, filtrar, ordenar, desfazer exclusão, limpar concluídas, progresso |
+| ✅ | Responsivo, acessível (teclado, leitores de tela, `prefers-reduced-motion`) e com o visual arco-íris/vidro original |
+
+### 🔐 Sobre a segurança (leia!)
+
+Este é um projeto **somente front-end** (sem servidor). Por isso:
+
+- Senhas são guardadas com **hash PBKDF2-SHA256 + sal** (nunca em texto puro), e os códigos de verificação também ficam em hash.
+- **Não existe envio real de e-mail/SMS**: o código aparece numa "caixa de entrada de demonstração" na tela de verificação e num aviso.
+- O login com **Gmail/Hotmail é simulado** (só confere o domínio do e-mail). Para produção, crie um Client ID OAuth no
+  [Google Cloud](https://console.cloud.google.com/apis/credentials) e no [Microsoft Entra](https://entra.microsoft.com/)
+  e troque `AuthService.socialSignIn` pela resposta do provedor (validada num back-end).
+- Os dados ficam no `localStorage` deste navegador. Para uso real, mova as regras de `src/app/core/auth.service.ts` para uma API.
+
+### 🗂️ Estrutura
+
+```
+src/app/
+├── core/      → serviços (auth, tarefas, tema, avisos), validações BR (CPF, celular, idade), criptografia
+├── shared/    → componentes reutilizáveis (alternador Dia/Noite, avatar, medidor de senha, máscaras…)
+└── pages/     → login, cadastro, verificar, social, recuperar-senha, tarefas, perfil
+```
 
 ---
 
@@ -42,10 +65,12 @@
 
 | Tecnologia | Detalhe |
 | :--- | :--- |
-| 🅰️ **Angular 14+** | Standalone Components |
-| 🟦 **TypeScript** | Tipagem estática e organização do código |
-| 🧡 **HTML5** | Estrutura semântica da aplicação |
-| 💙 **CSS3** | Gradientes, animações e efeitos visuais (Glassmorphism) |
+| 🅰️ **Angular 22** | Standalone Components, Signals, zoneless, novo control flow (`@if`/`@for`), rotas com lazy loading e guards |
+| 🟦 **TypeScript** | Tipagem estrita |
+| 📝 **Reactive Forms** | Validadores próprios (CPF, celular, +18, senha forte) |
+| 🔐 **Web Crypto API** | PBKDF2, SHA-256 e códigos aleatórios seguros |
+| 🧪 **Vitest** | Testes unitários (`npm test`) |
+| 💙 **CSS3** | Variáveis de tema, Glassmorphism, degradê arco-íris animado |
 
 ---
 
@@ -66,13 +91,16 @@ npm install -g @angular/cli
 git clone <url-do-repositorio>
 
 # 2. Entrar na pasta do projeto
-cd gerenciador-de-tarefas-angular
+cd task-manager-angular
 
 # 3. Instalar as dependências
 npm install
 
 # 4. Iniciar o servidor de desenvolvimento
 ng serve
+
+# 5. (Opcional) Rodar os testes
+npm test
 ```
 
 ### 🌐 Acesse no navegador

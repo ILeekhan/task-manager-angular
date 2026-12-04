@@ -1,0 +1,45 @@
+<app-auth-shell [heading]="'Entrar com ' + label()" [wide]="step() === 'profile'">
+  <div class="provider-badge provider-badge--{{ p() }}">
+    {{ p() === 'google' ? 'G' : '⊞' }} <span>Conta {{ p() === 'google' ? 'Google' : 'Microsoft' }}</span>
+  </div>
+
+  @if (step() === 'email') {
+    <form class="form" [formGroup]="emailForm" (ngSubmit)="continue()" novalidate>
+      <label class="field">
+        <span class="field__label">E-mail da conta</span>
+        <input type="email" formControlName="email" autocomplete="email"
+               [placeholder]="p() === 'google' ? 'voce@gmail.com' : 'voce@hotmail.com'"
+               [attr.aria-invalid]="!!err(email)" />
+        <small class="hint">Aceitos: {{ domains() }}</small>
+        <small class="field__error">{{ err(email) }}</small>
+      </label>
+      @if (error()) {
+        <p class="alert alert--error" role="alert">{{ error() }}</p>
+      }
+      <button type="submit" class="btn btn--primary btn--block" [disabled]="loading()">Continuar</button>
+    </form>
+    <p class="note">
+      🔒 Modo demonstração: a autorização real exige configurar um Client ID OAuth do
+      {{ p() === 'google' ? 'Google Cloud' : 'Microsoft Entra' }} (veja o README).
+    </p>
+  } @else {
+    <p class="subtitle">
+      Primeiro acesso com <strong>{{ email.value }}</strong>. Complete seu cadastro (somente maiores de 18 anos).
+    </p>
+    <form class="form" [formGroup]="profileForm" (ngSubmit)="finish()" novalidate>
+      <app-profile-fields [group]="profile" />
+      <label class="check">
+        <input type="checkbox" formControlName="terms" />
+        <span>Declaro ter <strong>18 anos ou mais</strong> e aceito os Termos de Uso e a Política de Privacidade (LGPD).</span>
+      </label>
+      <small class="field__error">{{ err(terms) }}</small>
+      @if (error()) {
+        <p class="alert alert--error" role="alert">{{ error() }}</p>
+      }
+      <button type="submit" class="btn btn--primary btn--block" [disabled]="loading()">Concluir cadastro</button>
+      <button type="button" class="btn btn--text" (click)="step.set('email')">← Usar outro e-mail</button>
+    </form>
+  }
+
+  <p class="foot"><a routerLink="/login" class="link">Voltar para o login</a></p>
+</app-auth-shell>

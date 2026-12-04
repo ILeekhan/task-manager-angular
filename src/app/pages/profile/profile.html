@@ -1,0 +1,120 @@
+<app-header />
+
+@if (user(); as u) {
+  <main class="page page--narrow">
+    <section class="card profile-head">
+      <app-avatar [name]="u.name" [photo]="info.controls.photo.value" [size]="96" />
+      <div>
+        <h1 class="title title--left">{{ u.name }}</h1>
+        <p class="muted">{{ u.email }} · conta {{ auth.providerName(u.provider) }}</p>
+        <dl class="facts">
+          <div><dt>CPF</dt><dd>{{ maskCpf(u.cpf) }}</dd></div>
+          <div><dt>Nascimento</dt><dd>{{ birth() }} ({{ age() }} anos)</dd></div>
+          <div><dt>Status</dt><dd>{{ u.verified ? '✅ Verificada' : '⏳ Pendente' }}</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="section-title">Informações pessoais</h2>
+      <form class="form" [formGroup]="info" (ngSubmit)="saveInfo()" novalidate>
+        <div class="photo-picker">
+          <label class="btn btn--ghost btn--sm">
+            📷 Trocar foto
+            <input type="file" accept="image/*" class="sr-only" (change)="pickPhoto($event)" />
+          </label>
+          @if (info.controls.photo.value) {
+            <button type="button" class="btn btn--text btn--sm" (click)="info.controls.photo.setValue(null); info.markAsDirty()">Remover foto</button>
+          }
+          @if (photoError()) {
+            <small class="field__error">{{ photoError() }}</small>
+          }
+        </div>
+        <div class="grid-2">
+          <label class="field">
+            <span class="field__label">Nome completo</span>
+            <input formControlName="name" autocomplete="name" [attr.aria-invalid]="!!err(info.controls.name)" />
+            <small class="field__error">{{ err(info.controls.name) }}</small>
+          </label>
+          <label class="field">
+            <span class="field__label">Celular</span>
+            <input type="tel" formControlName="phone" appMask="phone" maxlength="15" autocomplete="tel-national"
+                   [attr.aria-invalid]="!!err(info.controls.phone)" />
+            <small class="field__error">{{ err(info.controls.phone) }}</small>
+          </label>
+        </div>
+        <div class="row row--end">
+          <button type="submit" class="btn btn--primary" [disabled]="info.pristine">Salvar alterações</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2 class="section-title">Segurança</h2>
+      <form class="form" [formGroup]="security" (ngSubmit)="saveSecurity()">
+        <label class="switch">
+          <input type="checkbox" formControlName="twoFactor" role="switch" />
+          <span class="switch__ui" aria-hidden="true"></span>
+          <span>Verificação em 2 etapas ao entrar</span>
+        </label>
+        @if (security.controls.twoFactor.value) {
+          <div class="segmented" role="radiogroup" aria-label="Receber código por">
+            <label><input type="radio" formControlName="channel" value="email" /> <span>📧 E-mail</span></label>
+            <label><input type="radio" formControlName="channel" value="sms" /> <span>📱 SMS</span></label>
+          </div>
+        }
+        <div class="row row--end">
+          <button type="submit" class="btn btn--primary" [disabled]="security.pristine">Salvar</button>
+        </div>
+      </form>
+
+      <h3 class="section-sub">{{ hasPassword() ? 'Alterar senha' : 'Criar senha (opcional)' }}</h3>
+      <form class="form" [formGroup]="pw" (ngSubmit)="changePassword()" novalidate>
+        @if (hasPassword()) {
+          <label class="field">
+            <span class="field__label">Senha atual</span>
+            <input type="password" formControlName="current" autocomplete="current-password" />
+          </label>
+        }
+        <div class="grid-2">
+          <label class="field">
+            <span class="field__label">Nova senha</span>
+            <input type="password" formControlName="password" autocomplete="new-password"
+                   [attr.aria-invalid]="!!err(pw.controls.password)" />
+            <small class="field__error">{{ err(pw.controls.password) }}</small>
+          </label>
+          <label class="field">
+            <span class="field__label">Confirmar nova senha</span>
+            <input type="password" formControlName="confirm" autocomplete="new-password" />
+            <small class="field__error">{{ err(pw.controls.confirm) }}</small>
+          </label>
+        </div>
+        <app-password-meter [value]="newPw()" />
+        <div class="row row--end">
+          <button type="submit" class="btn btn--primary" [disabled]="busy()">{{ hasPassword() ? 'Alterar senha' : 'Criar senha' }}</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card card--danger">
+      <h2 class="section-title">Zona de perigo</h2>
+      <p class="muted">Excluir a conta apaga seu perfil e todas as suas tarefas deste navegador. Não pode ser desfeito.</p>
+      @if (!confirmDelete()) {
+        <button type="button" class="btn btn--danger" (click)="confirmDelete.set(true)">Excluir minha conta</button>
+      } @else {
+        <div class="form">
+          @if (hasPassword()) {
+            <label class="field">
+              <span class="field__label">Confirme com sua senha</span>
+              <input type="password" [formControl]="deletePw" autocomplete="current-password" />
+            </label>
+          }
+          <div class="row">
+            <button type="button" class="btn btn--danger" (click)="deleteAccount()" [disabled]="busy()">Confirmar exclusão</button>
+            <button type="button" class="btn btn--text" (click)="confirmDelete.set(false)">Cancelar</button>
+          </div>
+        </div>
+      }
+    </section>
+  </main>
+}

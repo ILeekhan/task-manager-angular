@@ -1,0 +1,124 @@
+<app-header />
+
+<main class="page">
+  <section class="card hero">
+    <div>
+      <h1 class="title title--left">{{ greeting() }}</h1>
+      <p class="muted">
+        @if (tasks.stats().total === 0) {
+          Comece adicionando sua primeira tarefa. 🚀
+        } @else {
+          Você concluiu {{ tasks.stats().done }} de {{ tasks.stats().total }} tarefa(s).
+        }
+      </p>
+    </div>
+    <div class="progress" role="progressbar" aria-label="Progresso das tarefas"
+         [attr.aria-valuenow]="tasks.stats().percent" aria-valuemin="0" aria-valuemax="100">
+      <svg viewBox="0 0 36 36" aria-hidden="true">
+        <circle class="progress__bg" cx="18" cy="18" r="15.9" />
+        <circle class="progress__fg" cx="18" cy="18" r="15.9" [attr.stroke-dasharray]="tasks.stats().percent + ' 100'" />
+      </svg>
+      <span>{{ tasks.stats().percent }}%</span>
+    </div>
+  </section>
+
+  <section class="stats" aria-label="Resumo">
+    <div class="stat"><strong>{{ tasks.stats().total }}</strong><span>Total</span></div>
+    <div class="stat"><strong>{{ tasks.stats().pending }}</strong><span>Pendentes</span></div>
+    <div class="stat"><strong>{{ tasks.stats().done }}</strong><span>Concluídas</span></div>
+    <div class="stat" [class.stat--alert]="tasks.stats().overdue > 0"><strong>{{ tasks.stats().overdue }}</strong><span>Atrasadas</span></div>
+  </section>
+
+  <section class="card">
+    <form class="new-task" (ngSubmit)="add()">
+      <label class="sr-only" for="new-title">Nova tarefa</label>
+      <input id="new-title" name="title" class="new-task__title" placeholder="O que você precisa fazer?"
+             [ngModel]="newTitle()" (ngModelChange)="newTitle.set($event)" [maxlength]="maxTitle" autocomplete="off" />
+      <label class="sr-only" for="new-priority">Prioridade</label>
+      <select id="new-priority" name="priority" [ngModel]="newPriority()" (ngModelChange)="newPriority.set($event)">
+        @for (p of priorities; track p.value) {
+          <option [value]="p.value">{{ p.label }}</option>
+        }
+      </select>
+      <label class="sr-only" for="new-due">Prazo</label>
+      <input id="new-due" name="due" type="date" [min]="today" [ngModel]="newDue()" (ngModelChange)="newDue.set($event)" title="Prazo (opcional)" />
+      <button type="submit" class="btn btn--primary">+ Adicionar</button>
+    </form>
+
+    <div class="toolbar">
+      <div class="chips" role="tablist" aria-label="Filtrar tarefas">
+        @for (f of filters; track f.value) {
+          <button type="button" role="tab" class="chip" [class.chip--on]="tasks.filter() === f.value"
+                  [attr.aria-selected]="tasks.filter() === f.value" (click)="tasks.filter.set(f.value)">
+            {{ f.label }}
+          </button>
+        }
+      </div>
+      <div class="toolbar__right">
+        <label class="sr-only" for="search">Buscar</label>
+        <input id="search" type="search" class="search" placeholder="🔎 Buscar…"
+               [ngModel]="tasks.search()" (ngModelChange)="tasks.search.set($event)" />
+        <label class="sr-only" for="sort">Ordenar por</label>
+        <select id="sort" [ngModel]="tasks.sortBy()" (ngModelChange)="tasks.sortBy.set($event)">
+          @for (s of sorts; track s.value) {
+            <option [value]="s.value">{{ s.label }}</option>
+          }
+        </select>
+      </div>
+    </div>
+
+    <ul class="tasks" aria-label="Lista de tarefas">
+      @for (t of tasks.visible(); track t.id) {
+        <li class="task" [class.task--done]="t.done" [class.task--overdue]="isOverdue(t)" [attr.data-priority]="t.priority">
+          <label class="task__check">
+            <input type="checkbox" [checked]="t.done" (change)="toggle(t)"
+                   [attr.aria-label]="(t.done ? 'Desmarcar ' : 'Concluir ') + t.title" />
+            <span aria-hidden="true"></span>
+          </label>
+
+          <div class="task__body">
+            @if (editingId() === t.id) {
+              <input class="task__edit" [id]="'edit-' + t.id" [ngModel]="editTitle()" (ngModelChange)="editTitle.set($event)"
+                     [maxlength]="maxTitle" (keydown.enter)="saveEdit(t)" (keydown.escape)="cancelEdit()" (blur)="saveEdit(t)"
+                     aria-label="Editar título" />
+            } @else {
+              <span class="task__title" (dblclick)="startEdit(t)">{{ t.title }}</span>
+            }
+            <div class="task__meta">
+              <select class="badge badge--{{ t.priority }}" [ngModel]="t.priority" (ngModelChange)="setPriority(t, $event)"
+                      aria-label="Prioridade">
+                @for (p of priorities; track p.value) {
+                  <option [value]="p.value">{{ p.label }}</option>
+                }
+              </select>
+              @if (t.dueDate) {
+                <span class="due" [class.due--late]="isOverdue(t)">📅 {{ dueLabel(t) }}{{ isOverdue(t) ? ' · atrasada' : '' }}</span>
+              }
+              <input type="date" class="due-picker" [ngModel]="t.dueDate ?? ''" (ngModelChange)="setDue(t, $event)"
+                     aria-label="Alterar prazo" title="Alterar prazo" />
+            </div>
+          </div>
+
+          <div class="task__actions">
+            <button type="button" class="icon-btn" (click)="startEdit(t)" [attr.aria-label]="'Editar ' + t.title" title="Editar">✏️</button>
+            <button type="button" class="icon-btn icon-btn--danger" (click)="remove(t)" [attr.aria-label]="'Remover ' + t.title" title="Remover">🗑️</button>
+          </div>
+        </li>
+      } @empty {
+        <li class="empty">
+          @if (tasks.stats().total === 0) {
+            <span class="empty__icon">📝</span> Nenhuma tarefa ainda.
+          } @else {
+            <span class="empty__icon">🔍</span> Nada encontrado com esse filtro.
+          }
+        </li>
+      }
+    </ul>
+
+    @if (tasks.stats().done > 0) {
+      <div class="row row--end">
+        <button type="button" class="btn btn--text" (click)="clearCompleted()">Limpar concluídas</button>
+      </div>
+    }
+  </section>
+</main>
