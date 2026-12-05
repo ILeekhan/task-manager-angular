@@ -1,0 +1,73 @@
+<app-auth-shell heading="Criar conta ✨" subtitle="Cadastro exclusivo para maiores de 18 anos." [wide]="true">
+  <form class="form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <app-profile-fields [group]="form.controls.profile" />
+
+    <fieldset class="fieldset" formGroupName="access">
+      <legend>Acesso</legend>
+      <label class="field">
+        <span class="field__label">E-mail</span>
+        <input type="email" formControlName="email" autocomplete="email" placeholder="voce@email.com"
+               [attr.aria-invalid]="!!err(form.controls.access.controls.email)" />
+        <small class="field__error">{{ err(form.controls.access.controls.email) }}</small>
+      </label>
+
+      <div class="grid-2">
+        <label class="field">
+          <span class="field__label">Senha</span>
+          <span class="field__group">
+            <input [type]="showPassword() ? 'text' : 'password'" formControlName="password"
+                   autocomplete="new-password" [attr.aria-invalid]="!!err(form.controls.access.controls.password)" />
+            <button type="button" class="field__eye" (click)="showPassword.set(!showPassword())"
+                    [attr.aria-label]="showPassword() ? 'Ocultar senha' : 'Mostrar senha'">
+              {{ showPassword() ? '🙈' : '👁️' }}
+            </button>
+          </span>
+          <small class="field__error">{{ err(form.controls.access.controls.password) }}</small>
+        </label>
+
+        <label class="field">
+          <span class="field__label">Confirmar senha</span>
+          <input [type]="showPassword() ? 'text' : 'password'" formControlName="confirm" autocomplete="new-password"
+                 [attr.aria-invalid]="!!err(form.controls.access.controls.confirm) || (form.controls.access.hasError('mismatch') && form.controls.access.controls.confirm.touched)" />
+          <small class="field__error">
+            {{ err(form.controls.access.controls.confirm) ||
+               (form.controls.access.hasError('mismatch') && form.controls.access.controls.confirm.touched ? 'As senhas não coincidem.' : '') }}
+          </small>
+        </label>
+      </div>
+      <app-password-meter [value]="password()" />
+    </fieldset>
+
+    <fieldset class="fieldset">
+      <legend>Segurança</legend>
+      <label class="switch">
+        <input type="checkbox" formControlName="twoFactor" role="switch" />
+        <span class="switch__ui" aria-hidden="true"></span>
+        <span>Verificação em 2 etapas ao entrar <small class="hint">(recomendado)</small></span>
+      </label>
+      @if (form.controls.twoFactor.value) {
+        <div class="segmented" role="radiogroup" aria-label="Receber código por">
+          <label><input type="radio" formControlName="twoFactorChannel" value="email" /> <span>📧 E-mail</span></label>
+          <label><input type="radio" formControlName="twoFactorChannel" value="sms" /> <span>📱 SMS</span></label>
+        </div>
+      }
+      <label class="check">
+        <input type="checkbox" formControlName="terms" />
+        <span>Declaro ter <strong>18 anos ou mais</strong> e aceito os Termos de Uso e a Política de Privacidade (LGPD).</span>
+      </label>
+      <small class="field__error">{{ err(form.controls.terms) }}</small>
+    </fieldset>
+
+    @if (error()) {
+      <p class="alert alert--error" role="alert">{{ error() }}</p>
+    }
+
+    <button type="submit" class="btn btn--primary btn--block" [disabled]="loading()">
+      {{ loading() ? 'Criando conta…' : 'Criar conta' }}
+    </button>
+  </form>
+
+  <app-social-buttons />
+
+  <p class="foot">Já tem conta? <a routerLink="/login" class="link">Entrar</a></p>
+</app-auth-shell>

@@ -1,0 +1,44 @@
+<app-auth-shell heading="Bem-vindo(a) de volta 👋" subtitle="Entre para organizar suas tarefas.">
+  <form class="form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    @if (error()) {
+      <p class="alert alert--error" role="alert">{{ error() }}</p>
+    }
+
+    <label class="field">
+      <span class="field__label">E-mail</span>
+      <input type="email" formControlName="email" autocomplete="email" placeholder="voce@email.com"
+             [attr.aria-invalid]="!!err(form.controls.email)" />
+      <small class="field__error">{{ err(form.controls.email) }}</small>
+    </label>
+
+    <label class="field">
+      <span class="field__label">Senha</span>
+      <span class="field__group">
+        <input [type]="showPassword() ? 'text' : 'password'" formControlName="password"
+               autocomplete="current-password" placeholder="Sua senha"
+               [attr.aria-invalid]="!!err(form.controls.password)" />
+        <button type="button" class="field__eye" (click)="showPassword.set(!showPassword())"
+                [attr.aria-label]="showPassword() ? 'Ocultar senha' : 'Mostrar senha'">
+          {{ showPassword() ? '🙈' : '👁️' }}
+        </button>
+      </span>
+      <small class="field__error">{{ err(form.controls.password) }}</small>
+    </label>
+
+    <div class="row row--between">
+      <label class="check">
+        <input type="checkbox" formControlName="remember" />
+        <span>Manter conectado</span>
+      </label>
+      <a routerLink="/recuperar-senha" class="link">Esqueci minha senha</a>
+    </div>
+
+    <button type="submit" class="btn btn--primary btn--block" [disabled]="loading()">
+      {{ loading() ? 'Entrando…' : 'Entrar' }}
+    </button>
+  </form>
+
+  <app-social-buttons />
+
+  <p class="foot">Ainda não tem conta? <a routerLink="/cadastro" class="link">Criar conta</a></p>
+</app-auth-shell>
