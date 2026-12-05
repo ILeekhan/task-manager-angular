@@ -25,6 +25,37 @@
 
 ---
 
+## 📸 Como ficou
+
+### ☀️ Modo Dia × 🌙 Modo Noite
+
+| ☀️ Dia | 🌙 Noite |
+| :---: | :---: |
+| ![Login no modo Dia](docs/screenshots/01-login-dia.jpg) | ![Login no modo Noite](docs/screenshots/02-login-noite.jpg) |
+| ![Tarefas no modo Dia](docs/screenshots/05-tarefas-dia.jpg) | ![Tarefas no modo Noite](docs/screenshots/06-tarefas-noite.jpg) |
+
+### 📝 Cadastro (+18) e verificação em 2 etapas
+
+| Cadastro com CPF, nascimento, celular e foto | Código de verificação |
+| :---: | :---: |
+| ![Tela de cadastro](docs/screenshots/03-cadastro.jpg) | ![Verificação em 2 etapas](docs/screenshots/04-verificacao-2-etapas.jpg) |
+
+### 🔑 Login com Gmail e 👤 Perfil
+
+| Primeiro acesso com Gmail | Perfil e segurança |
+| :---: | :---: |
+| ![Login com Gmail](docs/screenshots/08-login-gmail-noite.jpg) | ![Perfil](docs/screenshots/07-perfil-noite.jpg) |
+
+### 📱 No celular
+
+<p align="center">
+  <img src="docs/screenshots/09-celular-login-dia.jpg" alt="Login no celular, modo Dia" width="260">
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/10-celular-login-noite.jpg" alt="Login no celular, modo Noite" width="260">
+</p>
+
+---
+
 ## ✨ Funcionalidades
 
 | Status | Funcionalidade |
